@@ -8,13 +8,22 @@ export interface User {
   createdAt: string;
 }
 
-// `result` of POST auth/login and auth/register
 export interface AuthResponse {
   user: User;
   token: string;
 }
 
-// `result` of forgot-password, reset-password and change-password
+export interface RegisterResponse {
+  email: string;
+  verificationRequired: true;
+  message: string;
+}
+
+export interface VerifyEmailData {
+  email: string;
+  code: string;
+}
+
 export interface AuthMessageResponse {
   message: string;
 }
@@ -49,6 +58,8 @@ export interface AuthContextType {
       country: string;
       captchaToken: string;
     }
-  ) => Promise<void>;
+  ) => Promise<string>;
+  verifyEmail: (email: string, code: string) => Promise<void>;
+  resendVerification: (email: string) => Promise<void>;
   logout: () => void;
 }

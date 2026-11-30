@@ -28,7 +28,7 @@ if (typeof window !== "undefined") {
 
       detection: {
         order: ["localStorage"], // Only use localStorage, ignore browser language
-        caches: ["localStorage"],
+        caches: [],
       },
 
       interpolation: {

@@ -41,7 +41,7 @@ export default function UserProfile() {
   // Reported tenants
   const [reportedTenants, setReportedTenants] = useState<Tenant[]>([]);
   const [isTenantsLoading, setIsTenantsLoading] = useState(false);
-  const [tenantsError, setTenantsError] = useState("");
+  const [tenantsLoadError, setTenantsLoadError] = useState<unknown>(null);
 
   // API user profile (authoritative)
   const [profile, setProfile] = useState<UserProfileType | null>(null);
@@ -64,6 +64,8 @@ export default function UserProfile() {
     const loadProfile = async () => {
       if (!user?.id) return;
       setIsProfileLoading(true);
+      setIsTenantsLoading(true);
+      setTenantsLoadError(null);
       try {
         const p = await UserService.getUserProfile(user.id);
         setProfile(p);
@@ -80,30 +82,15 @@ export default function UserProfile() {
           setCity(user.city || "");
           setCountry(user.country || "");
         }
+        setTenantsLoadError(e);
       } finally {
         setIsProfileLoading(false);
-      }
-    };
-    loadProfile();
-  }, [user?.id]);
-
-  // If profile is separately requested for tenants
-  useEffect(() => {
-    if (reportedTenants.length > 0 || !user?.id) return;
-    const fetchTenants = async () => {
-      setIsTenantsLoading(true);
-      setTenantsError("");
-      try {
-        const p = await UserService.getUserProfile(user.id!);
-        setReportedTenants(p.tenants || []);
-      } catch (err) {
-        setTenantsError(getErrorMessage(err, t, "profile.loadTenantsFailed"));
-      } finally {
         setIsTenantsLoading(false);
       }
     };
-    fetchTenants();
-  }, [user?.id]);
+    loadProfile();
+  }, [user]);
+
 
   const handleProfileUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,7 +127,7 @@ export default function UserProfile() {
         country,
       };
 
-      const updatedUser = await UserService.updateProfile(user.id, updateData);
+      await UserService.updateProfile(user.id, updateData);
       setMessage(t("profile.profileUpdated"));
       setIsEditing(false);
 
@@ -225,6 +212,11 @@ export default function UserProfile() {
       </div>
     );
   }
+
+  const tenantsError =
+    tenantsLoadError !== null
+      ? getErrorMessage(tenantsLoadError, t, "profile.loadTenantsFailed")
+      : "";
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-100 pt-32">

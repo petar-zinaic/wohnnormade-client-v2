@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/context/AuthContext";
@@ -36,17 +36,11 @@ function ThreadPageContent() {
   const threadId = params.threadId as string;
 
   useEffect(() => {
-    if (threadId) {
-      fetchThread();
-    }
-  }, [threadId]);
-
-  useEffect(() => {
     // Scroll to bottom when messages change
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [thread?.communications]);
 
-  const fetchThread = async () => {
+  const fetchThread = useCallback(async () => {
     try {
       setIsLoadingThread(true);
       setError("");
@@ -70,7 +64,13 @@ function ThreadPageContent() {
     } finally {
       setIsLoadingThread(false);
     }
-  };
+  }, [threadId, user?.id, t]);
+
+  useEffect(() => {
+    if (threadId) {
+      fetchThread();
+    }
+  }, [threadId, fetchThread]);
 
   const sendReply = async (e: React.FormEvent) => {
     e.preventDefault();

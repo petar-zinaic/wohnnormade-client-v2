@@ -1,6 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  ReactNode,
+} from "react";
 import { TenantService } from "@/services";
 import type { CreateTenantData, Tenant } from "@/types";
 
@@ -28,7 +34,7 @@ export function TenantProvider({ children }: TenantProviderProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const createTenant = async (data: CreateTenantData): Promise<Tenant> => {
+  const createTenant = useCallback(async (data: CreateTenantData): Promise<Tenant> => {
     setIsLoading(true);
     setError(null);
     try {
@@ -43,9 +49,9 @@ export function TenantProvider({ children }: TenantProviderProps) {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const getTenantById = async (id: number): Promise<Tenant> => {
+  const getTenantById = useCallback(async (id: number): Promise<Tenant> => {
     setIsLoading(true);
     setError(null);
     try {
@@ -60,9 +66,9 @@ export function TenantProvider({ children }: TenantProviderProps) {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const updateTenant = async (
+  const updateTenant = useCallback(async (
     id: number,
     data: Partial<CreateTenantData>
   ): Promise<Tenant> => {
@@ -80,16 +86,14 @@ export function TenantProvider({ children }: TenantProviderProps) {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const deleteTenant = async (id: number): Promise<void> => {
+  const deleteTenant = useCallback(async (id: number): Promise<void> => {
     setIsLoading(true);
     setError(null);
     try {
       await TenantService.deleteTenant(id);
-      if (currentTenant?.id === id) {
-        setCurrentTenant(null);
-      }
+      setCurrentTenant((current) => (current?.id === id ? null : current));
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Failed to delete tenant";
@@ -98,7 +102,7 @@ export function TenantProvider({ children }: TenantProviderProps) {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   const value: TenantContextType = {
     currentTenant,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
@@ -29,17 +29,7 @@ function LandlordDetailsContent() {
 
   const landlordId = Number(params.id);
 
-  useEffect(() => {
-    if (!landlordId || isNaN(landlordId)) {
-      setError(t("landlordDetails.invalidId"));
-      setIsLoading(false);
-      return;
-    }
-
-    fetchLandlordDetails();
-  }, [landlordId]);
-
-  const fetchLandlordDetails = async () => {
+  const fetchLandlordDetails = useCallback(async () => {
     try {
       setIsLoading(true);
       setError("");
@@ -50,7 +40,17 @@ function LandlordDetailsContent() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [landlordId, t]);
+
+  useEffect(() => {
+    if (!landlordId || isNaN(landlordId)) {
+      setError(t("landlordDetails.invalidId"));
+      setIsLoading(false);
+      return;
+    }
+
+    fetchLandlordDetails();
+  }, [landlordId, fetchLandlordDetails, t]);
 
   const getBadgeClasses = (type: string) => {
     const t = (type || "").toLowerCase();

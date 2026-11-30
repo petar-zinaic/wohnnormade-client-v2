@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,6 @@ import { useTenant } from "@/context/TenantContext";
 import { useAuth } from "@/context/AuthContext";
 import type { CreateTenantData, Tenant } from "@/types";
 import { ViolationType } from "@/types";
-import { formatDateDMY } from "@/utils/date";
 import { translateViolationType } from "@/utils/violationTypeTranslation";
 import { getErrorMessage } from "@/utils/api";
 
@@ -33,9 +32,8 @@ export default function TenantEditForm({ tenantId }: Props) {
   const [violationType, setViolationType] = useState<ViolationType | "">("");
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
-  const [loadError, setLoadError] = useState("");
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [message, setMessage] = useState("");
-  const [hasChanges, setHasChanges] = useState(false);
   const [showSaveButton, setShowSaveButton] = useState(false);
 
   useEffect(() => {
@@ -50,14 +48,13 @@ export default function TenantEditForm({ tenantId }: Props) {
         setViolationType((loaded.violationType as ViolationType) || "");
         setDescription(loaded.description || "");
         setDateOfBirth(loaded.dateOfBirth ? new Date(loaded.dateOfBirth) : null);
-        setHasChanges(false);
         setShowSaveButton(false);
       } catch (err) {
-        setLoadError(getErrorMessage(err, t, "editTenant.loadError"));
+        setLoadError(err);
       }
     };
     load();
-  }, [tenantId]);
+  }, [tenantId, getTenantById]);
 
   // Track changes to detect if form has been modified
   useEffect(() => {
@@ -79,8 +76,6 @@ export default function TenantEditForm({ tenantId }: Props) {
       violationType !== (tenant.violationType || "") ||
       description !== (tenant.description || "") ||
       hasDateChanged;
-
-    setHasChanges(hasChanges);
 
     if (hasChanges) {
       setShowSaveButton(true);
@@ -143,9 +138,10 @@ export default function TenantEditForm({ tenantId }: Props) {
   };
 
   // Only the reporter may edit or delete a tenant (the API answers 403 otherwise)
-  const notice = loadError
-    ? loadError
-    : tenant && user && tenant.createdById !== user.id
+  const notice =
+    loadError !== null
+      ? getErrorMessage(loadError, t, "editTenant.loadError")
+      : tenant && user && tenant.createdById !== user.id
       ? t("editTenant.notOwner")
       : "";
 

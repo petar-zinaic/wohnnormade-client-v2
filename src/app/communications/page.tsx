@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/context/AuthContext";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
@@ -19,18 +18,13 @@ export default function ConversationsPage() {
 }
 
 function ConversationsPageContent() {
-  const router = useRouter();
   const { t } = useTranslation();
   const { user } = useAuth();
   const [conversations, setConversations] = useState<ThreadResponse[]>([]);
   const [error, setError] = useState("");
   const [isLoadingConversations, setIsLoadingConversations] = useState(true);
 
-  useEffect(() => {
-    fetchConversations();
-  }, []);
-
-  const fetchConversations = async () => {
+  const fetchConversations = useCallback(async () => {
     try {
       setIsLoadingConversations(true);
       setError("");
@@ -40,7 +34,11 @@ function ConversationsPageContent() {
     } finally {
       setIsLoadingConversations(false);
     }
-  };
+  }, [t]);
+
+  useEffect(() => {
+    fetchConversations();
+  }, [fetchConversations]);
 
   if (isLoadingConversations) {
     return (

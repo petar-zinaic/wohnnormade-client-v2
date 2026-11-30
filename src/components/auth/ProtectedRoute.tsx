@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/context/AuthContext";
@@ -19,13 +19,11 @@ export default function ProtectedRoute({
   const { t } = useTranslation();
   const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
-  const [showMessage, setShowMessage] = useState(false);
 
   const defaultMessage = message || t("auth.loginRequired");
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      setShowMessage(true);
       const timer = setTimeout(() => {
         router.push(redirectTo);
       }, 2000);

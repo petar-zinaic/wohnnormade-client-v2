@@ -15,7 +15,7 @@ import LanguageSelector from "./LanguageSelector";
 function Navbar() {
   const [nav, setNav] = useState(true);
   const pathname = usePathname();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { t } = useTranslation();
 
   function handleNav() {

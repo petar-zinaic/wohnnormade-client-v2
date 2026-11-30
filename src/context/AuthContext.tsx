@@ -92,7 +92,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
 
     const response = await AuthService.register(registerData);
+    return response.email;
+  };
+
+  const verifyEmail = async (email: string, code: string) => {
+    const response = await AuthService.verifyEmail({ email, code });
     setUser(response.user);
+  };
+
+  const resendVerification = async (email: string) => {
+    await AuthService.resendVerification(email);
   };
 
   const logout = () => {
@@ -106,6 +115,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     isLoading,
     login,
     register,
+    verifyEmail,
+    resendVerification,
     logout,
   };
 

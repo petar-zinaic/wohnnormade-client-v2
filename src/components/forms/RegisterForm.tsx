@@ -18,6 +18,7 @@ import {
   hasValidationErrors,
 } from "@/utils/validation";
 import { getErrorMessage } from "@/utils/api";
+import VerifyEmailForm from "./VerifyEmailForm";
 
 interface RegisterFormProps {
   onSuccess?: () => void;
@@ -40,6 +41,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
+  const [pendingEmail, setPendingEmail] = useState("");
   const [validationErrors, setValidationErrors] = useState<ValidationErrors>(
     {}
   );
@@ -88,18 +90,14 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
     setIsLoading(true);
 
     try {
-      await register(email, password, {
+      const sentTo = await register(email, password, {
         name,
         surname,
         city,
         country,
         captchaToken,
       });
-      if (onSuccess) {
-        onSuccess();
-      } else {
-        router.push("/");
-      }
+      setPendingEmail(sentTo);
     } catch (err) {
       setError(
         getErrorMessage(err, t, "register.registrationFailed")
@@ -112,7 +110,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
     }
   };
 
-  const handleFieldChange = (field: keyof ValidationErrors, value: string) => {
+  const handleFieldChange = (field: keyof ValidationErrors) => {
     // Clear validation error when user starts typing
     if (validationErrors[field]) {
       setValidationErrors((prev) => ({ ...prev, [field]: undefined }));
@@ -134,8 +132,30 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
 
   const isSubmitDisabled = isLoading || !isFormValid;
 
+  const handleVerified = () => {
+    if (onSuccess) {
+      onSuccess();
+    } else {
+      router.push("/");
+    }
+  };
+
+  if (pendingEmail) {
+    return (
+      <VerifyEmailForm
+        email={pendingEmail}
+        onVerified={handleVerified}
+        onBack={() => {
+          setPendingEmail("");
+          setCaptchaToken("");
+        }}
+        backLabel={t("verifyEmail.backToRegister")}
+      />
+    );
+  }
+
   return (
-    <div className="flex items-center justify-center min-h-screen mt-10 bg-gray-100">
+    <div className="flex items-center justify-center min-h-screen bg-gray-100 pt-28 pb-12">
       <div className="w-full max-w-4xl mx-auto bg-white rounded-lg shadow-md">
         <div className="bg-orange text-white rounded-t-lg">
           <h1 className="text-xl text-center font-bold mb-6 py-4">
@@ -166,7 +186,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
-                handleFieldChange("email", e.target.value);
+                handleFieldChange("email");
               }}
               required
             />
@@ -195,7 +215,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
-                  handleFieldChange("name", e.target.value);
+                  handleFieldChange("name");
                 }}
                 required
               />
@@ -222,7 +242,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                 value={surname}
                 onChange={(e) => {
                   setSurname(e.target.value);
-                  handleFieldChange("surname", e.target.value);
+                  handleFieldChange("surname");
                 }}
                 required
               />
@@ -239,7 +259,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
               value={city}
               onChange={(value) => {
                 setCity(value);
-                handleFieldChange("city", value);
+                handleFieldChange("city");
               }}
               placeholder={t("register.cityPlaceholder")}
               label={t("register.cityLabel")}
@@ -249,7 +269,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
               value={country}
               onChange={(value) => {
                 setCountry(value);
-                handleFieldChange("country", value);
+                handleFieldChange("country");
               }}
               placeholder={t("register.countryPlaceholder")}
               label={t("register.countryLabel")}
@@ -275,7 +295,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
-                  handleFieldChange("password", e.target.value);
+                  handleFieldChange("password");
                 }}
                 required
               />
@@ -320,7 +340,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                 value={confirmPassword}
                 onChange={(e) => {
                   setConfirmPassword(e.target.value);
-                  handleFieldChange("confirmPassword", e.target.value);
+                  handleFieldChange("confirmPassword");
                 }}
                 required
               />

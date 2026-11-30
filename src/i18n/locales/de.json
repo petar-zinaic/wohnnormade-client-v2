@@ -54,7 +54,9 @@
     "not_found": "Der angeforderte Eintrag wurde nicht gefunden.",
     "tenant_already_exists": "Dieser Mieter wurde bereits gemeldet.",
     "email_already_exists": "Ein Konto mit dieser E-Mail-Adresse existiert bereits.",
-    "internal_error": "Auf unserer Seite ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut."
+    "internal_error": "Auf unserer Seite ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut.",
+    "invalid_verification_code": "Dieser Code ist falsch oder abgelaufen. Fordern Sie bei Bedarf einen neuen Code an.",
+    "email_not_verified": "Bitte bestätigen Sie Ihre E-Mail-Adresse. Wir haben Ihnen einen Code gesendet."
   },
   "login": {
     "title": "Bei Wohnnomade anmelden",
@@ -121,6 +123,22 @@
     "registrationFailed": "Registrierung fehlgeschlagen",
     "captchaRequired": "Bitte bestätigen Sie, dass Sie kein Roboter sind.",
     "captchaError": "Verifizierung fehlgeschlagen. Bitte versuchen Sie es erneut."
+  },
+  "verifyEmail": {
+    "title": "E-Mail bestätigen",
+    "intro": "Wir haben einen 6-stelligen Code gesendet an",
+    "spamHint": "Der Code ist 15 Minuten gültig. Falls Sie die E-Mail nicht sehen, prüfen Sie Ihren Spam-Ordner.",
+    "codeLabel": "Bestätigungscode",
+    "codeInvalid": "Bitte geben Sie den 6-stelligen Code ein.",
+    "verify": "Bestätigen",
+    "verifying": "Wird bestätigt...",
+    "verifyFailed": "Bestätigung fehlgeschlagen",
+    "resend": "Neuen Code senden",
+    "resendIn": "Neuen Code senden in {{seconds}} s",
+    "resent": "Falls ein neuer Code gesendet werden konnte, ist er unterwegs. Frühere Codes sind nicht mehr gültig.",
+    "resendFailed": "Es konnte kein neuer Code gesendet werden. Bitte versuchen Sie es später erneut.",
+    "backToRegister": "Zurück zur Registrierung",
+    "backToLogin": "Zurück zur Anmeldung"
   },
   "home": {
     "title": "An wen Sie Ihre Wohnung",

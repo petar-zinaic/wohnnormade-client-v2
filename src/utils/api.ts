@@ -1,4 +1,5 @@
 import type { ApiResponse } from "@/types/tenant";
+import i18n from "@/i18n";
 
 export const getApiBaseUrl = (): string => {
   return process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api";
@@ -21,7 +22,11 @@ export const SESSION_EXPIRED_EVENT = "auth:session-expired";
 
 // Wraps fetch: parses the API envelope, throws ApiError, and signals an expired session
 export async function apiFetch<T>(endpoint: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(getApiUrl(endpoint), init);
+  const headers = new Headers(init.headers);
+  if (!headers.has("Accept-Language") && i18n.language) {
+    headers.set("Accept-Language", i18n.language);
+  }
+  const response = await fetch(getApiUrl(endpoint), { ...init, headers });
   const body: ApiResponse<T> | null = await response.json().catch(() => null);
 
   if (!response.ok) {

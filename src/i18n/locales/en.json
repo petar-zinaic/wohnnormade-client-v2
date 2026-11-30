@@ -54,7 +54,9 @@
     "not_found": "The requested entry could not be found.",
     "tenant_already_exists": "This tenant has already been reported.",
     "email_already_exists": "An account with this email address already exists.",
-    "internal_error": "Something went wrong on our side. Please try again later."
+    "internal_error": "Something went wrong on our side. Please try again later.",
+    "invalid_verification_code": "This code is wrong or has expired. Request a new code if needed.",
+    "email_not_verified": "Please confirm your email address. We sent a code to your inbox."
   },
   "login": {
     "title": "Login to Wohnnomade",
@@ -121,6 +123,22 @@
     "registrationFailed": "Registration failed",
     "captchaRequired": "Please confirm you are not a robot.",
     "captchaError": "Verification failed. Please try again."
+  },
+  "verifyEmail": {
+    "title": "Confirm your email",
+    "intro": "We sent a 6-digit code to",
+    "spamHint": "The code is valid for 15 minutes. If you don't see the email, check your spam folder.",
+    "codeLabel": "Verification code",
+    "codeInvalid": "Please enter the 6-digit code.",
+    "verify": "Confirm",
+    "verifying": "Confirming...",
+    "verifyFailed": "Confirmation failed",
+    "resend": "Send a new code",
+    "resendIn": "Send a new code in {{seconds}} s",
+    "resent": "If a new code could be sent, it is on its way. Earlier codes no longer work.",
+    "resendFailed": "Could not send a new code. Please try again later.",
+    "backToRegister": "Back to registration",
+    "backToLogin": "Back to login"
   },
   "home": {
     "title": "Who",

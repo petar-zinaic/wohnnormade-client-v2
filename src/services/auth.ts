@@ -4,6 +4,8 @@ import type {
   AuthMessageResponse,
   LoginData,
   RegisterData,
+  RegisterResponse,
+  VerifyEmailData,
 } from "@/types/auth";
 import { apiFetch } from "@/utils/api";
 
@@ -26,8 +28,18 @@ class AuthService {
     return result;
   }
 
-  static async register(data: RegisterData): Promise<AuthResponse> {
-    const result = await apiFetch<AuthResponse>("auth/register", {
+  static async register(data: RegisterData): Promise<RegisterResponse> {
+    return apiFetch<RegisterResponse>("auth/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+  }
+
+  static async verifyEmail(data: VerifyEmailData): Promise<AuthResponse> {
+    const result = await apiFetch<AuthResponse>("auth/verify-email", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -37,6 +49,16 @@ class AuthService {
 
     this.setAuthData(result);
     return result;
+  }
+
+  static async resendVerification(email: string): Promise<AuthMessageResponse> {
+    return apiFetch<AuthMessageResponse>("auth/resend-verification", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email }),
+    });
   }
 
   static async forgotPassword(email: string): Promise<AuthMessageResponse> {

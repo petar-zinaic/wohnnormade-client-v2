@@ -7,7 +7,8 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/context/AuthContext";
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import { Button } from "@/components/common";
-import { getErrorMessage } from "@/utils/api";
+import { ApiError, getErrorMessage } from "@/utils/api";
+import VerifyEmailForm from "./VerifyEmailForm";
 
 interface LoginFormProps {
   onSuccess?: () => void;
@@ -24,6 +25,7 @@ export default function LoginForm({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState("");
   const router = useRouter();
   const { login } = useAuth();
 
@@ -34,20 +36,42 @@ export default function LoginForm({
 
     try {
       await login(email, password);
-      if (onSuccess) {
-        onSuccess();
-      } else {
-        router.push("/");
-      }
+      handleLoggedIn();
     } catch (err) {
-      setError(getErrorMessage(err, t, "login.loginFailed"));
+      if (err instanceof ApiError && err.code === "email_not_verified") {
+        setPendingEmail(email);
+      } else {
+        setError(getErrorMessage(err, t, "login.loginFailed"));
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
+  const handleLoggedIn = () => {
+    if (onSuccess) {
+      onSuccess();
+    } else {
+      router.push("/");
+    }
+  };
+
+  if (pendingEmail) {
+    return (
+      <VerifyEmailForm
+        email={pendingEmail}
+        onVerified={handleLoggedIn}
+        onBack={() => {
+          setPendingEmail("");
+          setPassword("");
+        }}
+        backLabel={t("verifyEmail.backToLogin")}
+      />
+    );
+  }
+
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
+    <div className="flex items-center justify-center min-h-screen bg-gray-100 pt-28 pb-12">
       <div className="w-full max-w-md mx-auto bg-white rounded-lg shadow-md">
         <div className="bg-orange text-white rounded-t-lg">
           <h1 className="text-xl text-center font-bold mb-6 py-4">
